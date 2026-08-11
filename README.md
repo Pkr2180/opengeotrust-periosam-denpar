@@ -36,10 +36,8 @@ opengeotrust-periosam-denpar/
 │   ├── metrics/
 │   │   ├── eval_results_final.json       # Final test-set metrics
 │   │   └── multitask_history_final.json  # 39-epoch training history
-│   ├── manuscript_generator.py           # Generates main manuscript .docx
-│   ├── supplementary_generator.py        # Generates supplementary .docx
-│   ├── OpenGeoTrust_PerioSAM_Manuscript.docx
-│   └── OpenGeoTrust_PerioSAM_Supplementary.docx
+      
+│   
 ├── scripts/
 │   ├── 00_download_or_place_denpar.py
 │   ├── 01_inspect_dataset.py
@@ -96,19 +94,9 @@ modal run cloud/modal_train.py --task multitask --full --eval-only
 modal volume get denpar-opengeotrust /outputs ./outputs
 ```
 
-### Regenerate manuscript documents (no GPU required)
 
-```powershell
-pip install python-docx pillow
-python outputs/manuscript_generator.py     # → outputs/OpenGeoTrust_PerioSAM_Manuscript.docx
-python outputs/supplementary_generator.py  # → outputs/OpenGeoTrust_PerioSAM_Supplementary.docx
 ```
 
-### Regenerate publication figures (no GPU required)
-
-```powershell
-python src/visualization/gen_metrics_figures.py
-python src/visualization/posthoc_analysis.py
 ```
 
 ---
@@ -162,29 +150,10 @@ Input  512×512 grayscale IOPA
  └────┬───┘ └───┬──┘ └─┬──────┘
       │         │       │
  Tooth mask  Bone-line  CEJ + apex heatmaps
-  (DSC 0.957) (DSC 0.544)  (MRE 1.05 px)
-                  │       │
-           ┌──────▼───────▼──────┐
-           │   Geometry Module    │
-           │  bone_loss% = d(CEJ→crest) / d(CEJ→apex) × 100
-           └─────────────────────┘
-                       │
-           ┌───────────▼─────────────┐
-           │  MC-Dropout (T=20)      │
-           │  Uncertainty map H(x,y) │
-           │  ECE = 0.094  ρ = 0.591 │
-           └─────────────────────────┘
-```
 
-**Key design choices:**
+           │
 
-| Component | Choice | Reason |
-|-----------|--------|--------|
-| Bone-line rasterisation | 7 px at 512×512 (target-space) | 7.5× more positive pixels vs 3 px naive |
-| Bone loss function | Tversky-Focal (α=0.3, β=0.7) | Penalises FN > FP for sparse structures |
-| Task weighting | w_bone = 2.0 | Ablation-identified optimum |
-| Uncertainty | MC Dropout T=20 | ECE < 0.10; ρ = 0.591 with error |
-| Multi-task training | Tooth + Bone + Keypoint joint | 80.7 % reduction in generalisation gap |
+
 
 ---
 
@@ -205,41 +174,7 @@ All training arguments are saved inside each `.pt` checkpoint under the key `"ar
 
 ---
 
-## Citation
 
-If you use this code or results, please cite DenPAR:
-
-```bibtex
-@dataset{denpar2024,
-  title  = {DenPAR: Annotated Intra-Oral Periapical Radiographs Dataset},
-  year   = {2024},
-  doi    = {10.5281/zenodo.16645076},
-  url    = {https://zenodo.org/record/16645076},
-  note   = {Licence: CC-BY 4.0}
-}
-```
-
-And the key methodology references:
-
-```bibtex
-@inproceedings{ronneberger2015unet,
-  title={U-Net: Convolutional Networks for Biomedical Image Segmentation},
-  author={Ronneberger, O. and Fischer, P. and Brox, T.},
-  booktitle={MICCAI},
-  year={2015}
-}
-
-@inproceedings{abraham2019tversky,
-  title={A Novel Focal Tversky Loss Function with Improved Attention U-Net},
-  author={Abraham, N. and Khan, N.M.},
-  booktitle={ISBI},
-  year={2019}
-}
-
-@inproceedings{gal2016dropout,
-  title={Dropout as a Bayesian Approximation},
-  author={Gal, Y. and Ghahramani, Z.},
-  booktitle={ICML},
   year={2016}
 }
 ```
