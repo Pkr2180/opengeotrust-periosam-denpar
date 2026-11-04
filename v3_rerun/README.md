@@ -13,7 +13,6 @@ This folder contains everything needed to regenerate every number, table and fig
 | `inputs/` | Per-run `DONE.json` summaries (34 final runs, 12 duplicate runs on a second account), landmark-head candidate summaries, selection file, data audit, measurement-floor file |
 | `results/`, `results_excl/` | Per-run site-level and summary analysis (`analysis.json`, `sites_scored.csv`) for the multi-task and single-task U-Net seeds, and the sensitivity analysis excluding two near-duplicate test images |
 | `tables/`, `figures/` | Aggregated tables and figures (`figures/fig1_design.py` draws Figure 1 in code; `aggregate.py` draws Figure 2) |
-| `submission/` | Manuscript, supplement, title page, cover letter, significance statement, highlights, reference verification note |
 
 ## Reproduce the tables, figures and manuscript
 
@@ -21,7 +20,7 @@ This folder contains everything needed to regenerate every number, table and fig
 pip install -r ../requirements.txt segmentation-models-pytorch==0.5.0 python-docx scipy pandas matplotlib
 python aggregate.py      # tables/*.csv, tables/aggregate.json, figures/fig2_results.*
 python figures/fig1_design.py
-python build_all.py      # submission/*.docx; also checks that references, tables, figures and supplementary tables are cited in order
+python build_all.py      # regenerates the manuscript documents locally into submission/ (not distributed in this repository) and checks that references, tables, figures and supplementary tables are cited in order
 ```
 
 Retraining and re-analysis from raw images need the DenPAR dataset (https://doi.org/10.5281/zenodo.16645076), a GPU, and the Modal scripts (`cloud/modal_v3.py`); the large per-run prediction maps and checkpoints are not stored in the repository. `run_analysis.py`, `run_excl.py` and `floor_test.py` recompute `results/`, `results_excl/` and `inputs/audit/floor_test.json` from those maps.
