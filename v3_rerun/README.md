@@ -20,6 +20,7 @@ This folder contains everything needed to regenerate every number, table and fig
 pip install -r ../requirements.txt segmentation-models-pytorch==0.5.0 python-docx scipy pandas matplotlib
 python aggregate.py      # tables/*.csv, tables/aggregate.json, figures/fig2_results.*
 python figures/fig1_design.py
+python figures/make_results_figures.py   # Figures 3-5 and Supplementary Figures S1-S5 (needs the per-run prediction maps, which are not stored here)
 python build_all.py      # regenerates the manuscript documents locally into submission/ (not distributed in this repository) and checks that references, tables, figures and supplementary tables are cited in order
 ```
 

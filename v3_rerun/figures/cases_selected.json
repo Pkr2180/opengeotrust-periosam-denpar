@@ -1,0 +1,16 @@
+{
+ "main_cases": [
+  "677",
+  "786",
+  "163"
+ ],
+ "supplementary_cases": [
+  "946",
+  "590",
+  "782",
+  "545",
+  "890",
+  "203"
+ ],
+ "selection": "mt_s11 test images at the 90/50/10th and 97/80/65/35/20/3rd percentile of per-image Dice"
+}

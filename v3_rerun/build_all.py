@@ -1,4 +1,5 @@
 """Assemble all submission documents. Run: python build_all.py"""
+import os
 import re
 
 from build_body import *  # noqa
@@ -30,6 +31,12 @@ FLOAT = {
                           note="Regime A: reference landmarks; B: nearest predicted landmarks (oracle); B_gated: B with a 16-px gate; C: fully automatic landmark pairing. Agreement statistics use measured sites only; the last column uses all reference-computable sites. Points are percentage points of RBL%."),
     "F2": lambda d: figure(d, FIGS / "fig2_results.png", "Figure 2. A, test crestal-bone Dice for each model; dots are seeds and bars are means (MT, multi-task; +do, with dropout). B, ICC on measured sites against the percentage of sites without a measurement, one point per multi-task seed, for the three regimes. "
                            "C, site-level window Dice by reference severity band across seeds.", 16.5),
+    "F3": lambda d: figure(d, FIGS / "fig3_cases.png", "Figure 3. Representative test radiographs (multi-task network, seed 11), chosen at the 90th, 50th and 10th percentiles of per-image crest Dice rather than by inspection. Left, reference crest (cyan), CEJ (blue circles) and apex (orange triangles). "
+                           "Middle, predicted crest probability. Right, thinned prediction (red) over the reference crest, with predicted landmarks.", 14.5),
+    "F4": lambda d: figure(d, FIGS / "fig4_agreement.png", "Figure 4. Agreement of RBL% with the reference (projection definition) for the multi-task seed with the median regime-A ICC (seed 11). A and C, regime A (reference landmarks); B and D, regime C (fully automatic). "
+                           "Top, measured against reference RBL% with the line of identity. Bottom, Bland-Altman plots (solid line, bias; dotted lines, 95% limits of agreement). Only sites with a measurement are plotted; n is given in each panel.", 15.0),
+    "F5": lambda d: figure(d, FIGS / "fig5_failure_calibration.png", "Figure 5. A, share of sites without a measurement by reference severity band in regime A and regime C (bars, mean across five seeds; dots, individual seeds). "
+                           "B to D, reliability of the crest probability in the whole image, the reference band and the label-free band (one line per seed; ECE, mean across seeds); the dashed line is perfect calibration.", 16.5),
     "T3": lambda d: table(d, sbt, "Table 3. Site-level error by reference severity (projection definition, multi-task; mean and SD across seeds).", size=8,
                           note="Bands follow the 2017 staging thresholds for radiographic bone loss; no stage is assigned. Window metrics are computed in a 64 x 64 px window centred on the reference crest point."),
     "T4": lambda d: table(d, cal, "Table 4. Calibration of the crest probability in three regions (mean and SD across seeds).", size=8.5,
@@ -64,16 +71,17 @@ for i, (h, paras) in enumerate(METHODS, 1):
 
 H(d, "3. Results", 1)
 H(d, "3.1 Segmentation and architecture comparison", 2)
-for k in ("s1", "s2", "s3"):
+for k in ("s1", "s2", "s3", "s4"):
     P(d, SEG[k], align="j")
+FLOAT["F3"](d)
 FLOAT["T1"](d)
 H(d, "3.2 Landmark localisation", 2); P(d, LMTXT, align="j")
 H(d, "3.3 RBL% agreement and measurement availability", 2)
 for p in RBLTXT:
     P(d, p, align="j")
-FLOAT["T2"](d)
+FLOAT["T2"](d); FLOAT["F4"](d)
 H(d, "3.4 Severity", 2); P(d, SEVTXT, align="j")
-FLOAT["T3"](d); FLOAT["F2"](d)
+FLOAT["T3"](d); FLOAT["F2"](d); FLOAT["F5"](d)
 H(d, "3.5 Calibration and uncertainty", 2); P(d, CALTXT, align="j")
 FLOAT["T4"](d)
 H(d, "3.6 Sensitivity analyses", 2); P(d, SENSTXT, align="j")
@@ -96,7 +104,7 @@ H(d, "References", 1)
 for k, n in sorted(NUM.items(), key=lambda kv: kv[1]):
     p = d.add_paragraph(f"{n}. {REFD[k]}"); p.paragraph_format.left_indent = Cm(0.8); p.paragraph_format.first_line_indent = Cm(-0.8)
     for r in p.runs: r.font.size = Pt(10)
-d.save(OUT / "Manuscript.docx")
+d.save(OUT / ("Manuscript.docx" if os.environ.get("BUILD_MAIN") else "Manuscript_generated.docx"))   # BUILD_MAIN=1 overwrites the hand-edited Manuscript.docx
 print("manuscript saved; abstract words", n_words, "; references", len(NUM), "; uncited refs:", sorted(set(REFD) - set(NUM)))
 
 # ================================================================================ supplement (numbered by first citation in the main text)
@@ -205,6 +213,19 @@ P(s, "Computation. The first compute account stopped before the final runs were 
      "Twelve sweep runs were executed on both the second and a third account (Supplementary Table S{}).".format(SUPN["dup"]), align="j")
 for key, n in sorted(SUPN.items(), key=lambda kv: kv[1]):
     BUILD[key](s, n)
+SUPFIG = dict(
+    curves=("figs1_training_curves.png", "Validation crest Dice per epoch for the five multi-task seeds (left) and the five single-task U-Net seeds with dropout (right). Stars mark the checkpoint with the highest validation Dice that was used for testing.", 16.0),
+    sweepsfig=("figs2_sweeps.png", "Test crestal-bone Dice for each seed (dots) and the mean (bar) across the target-width sweep (A) and the crest-loss-weight sweep (B); three seeds per setting. Dice at different widths describes different targets and is not a ranking of models.", 16.0),
+    cases=("figs3_more_cases.png", "Six further test radiographs (multi-task network, seed 11) chosen at the 97th, 80th, 65th, 35th, 20th and 3rd percentiles of per-image crest Dice. Reference crest in cyan, predicted centre line in red, predicted CEJ (blue circles) and apex (orange triangles) on each radiograph.", 15.0),
+    lmfig=("figs4_landmarks.png", "Landmark localisation by seed: F1 against matching gate for the CEJ (solid) and apex (dashed) (A); recall (B) and precision (C) at the 8-px gate. Dots are seeds and bars are means.", 16.0),
+    tolfig=("figs5_yield_tolerance.png", "A, percentage of all reference-computable test sites (projection definition) measured within a given tolerance of the reference, by regime (line, mean across five seeds; band, range). The dotted line marks the 5-point tolerance used in the main text. "
+            "B, ICC on measured sites against the percentage of sites without a measurement, one point per seed and regime.", 16.0),
+)
+assert set(SUPFIG) == set(SUPFN), set(SUPFIG) ^ set(SUPFN)
+H(s, "Supplementary Figures", 1)
+for key, n in sorted(SUPFN.items(), key=lambda kv: kv[1]):
+    fn, cap, w = SUPFIG[key]
+    figure(s, FIGS / fn, f"Supplementary Fig. S{n}. {cap}", w)
 s.save(OUT / "Supplementary_Material.docx")
 
 # ================================================================================ title page, significance, highlights, cover letter
@@ -271,7 +292,7 @@ def first_order(text, pat):
     return seen
 
 
-md = Document(OUT / "Manuscript.docx")
+md = Document(OUT / ("Manuscript.docx" if os.environ.get("BUILD_MAIN") else "Manuscript_generated.docx"))
 body = []
 for p in md.paragraphs:
     if p.text.startswith("References"):
@@ -280,7 +301,7 @@ for p in md.paragraphs:
         body.append(p.text)
 body_text = "\n".join(body)
 ok = True
-for nm, pat in (("tables", r"\bTable (\d)\b"), ("figures", r"\bFig(?:ure)?\. (\d)"), ("supplement", r"Supplementary Table S(\d+)")):
+for nm, pat in (("tables", r"\bTable (\d)\b"), ("figures", r"\bFig(?:ure)?\. (\d)"), ("supplementary tables", r"Supplementary Table S(\d+)"), ("supplementary figures", r"Supplementary Fig\. S(\d+)")):
     order = first_order(body_text, pat)
     good = order == sorted(order, key=int)
     ok &= good

@@ -150,7 +150,7 @@ def table(d, df, caption, widths=None, size=8.5, note=None):
 
 
 def figure(d, path, caption, width=16.5):
-    d.add_picture(str(path), width=Cm(width)); d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    d.add_picture(str(path), width=Cm(width)); d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER; d.paragraphs[-1].paragraph_format.keep_with_next = True
     cp = d.add_paragraph(); r = cp.add_run(caption); r.font.size = Pt(9.5)
     return cp
 
@@ -196,6 +196,15 @@ def SUP(key):
     SUPN.setdefault(key, len(SUPN) + 1)
     return f"Supplementary Table S{SUPN[key]}"
 
+
+
+SUPFN = {}
+
+
+def SUPF(key):
+    """Supplementary Figures are numbered in order of first citation in the main text."""
+    SUPFN.setdefault(key, len(SUPFN) + 1)
+    return f"Supplementary Fig. S{SUPFN[key]}"
 
 
 def CITE(*keys):
