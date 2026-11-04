@@ -1,3 +1,6 @@
+> **Status note (November 2026).** The analysis reported in the manuscript *What Segmentation Scores Miss in Automated Periapical Bone-Level Measurement* lives in [`v3_rerun/`](v3_rerun/README.md).
+> The earlier scripts in `src/`, `scripts/`, `cloud/modal_train.py` and `notebooks/` belong to a superseded analysis whose measurement procedure was found to be biased; their outputs should not be cited. Use `v3_rerun/` for all reproducible results.
+
 # OpenGeoTrust-PerioSAM
 
 **Geometry-Aware Multi-Task Deep Learning for Crestal Bone Line Segmentation,

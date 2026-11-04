@@ -1,0 +1,5 @@
+definition,model,failure_pct,icc,mae_pp,bias_pp
+projection,multi-task,7.2 (1.1),0.934 (0.012),2.24 (0.16),-0.85 (0.33)
+projection,single-task U-Net,6.8 (0.7),0.936 (0.009),2.26 (0.15),-0.93 (0.12)
+strict,multi-task,21.8 (7.0),0.932 (0.019),1.69 (0.13),-0.15 (0.25)
+strict,single-task U-Net,14.4 (1.2),0.928 (0.012),1.83 (0.11),-0.25 (0.28)
