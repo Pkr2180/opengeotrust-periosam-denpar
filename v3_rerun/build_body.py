@@ -205,7 +205,7 @@ DECL = [
     ("Ethics approval and consent", "Not applicable. The study analysed a previously published, de-identified, openly available dataset; no new data were collected from human participants, so ethical approval and informed consent were not required."),
     ("Data availability", f"The DenPAR dataset is openly available from Zenodo (https://doi.org/10.5281/zenodo.16645076; Rasnayaka et al., ref. {NUM['denpar']}). The per-run summaries, per-site and per-image result files and all tables and figures generated in this study are deposited in the code repository below."),
     ("Code availability", f"All code (training and evaluation library, analysis scripts, unit tests, the analysis protocol and the scripts that generate every table, figure and manuscript number) is available at {REPO_URL} (release tag manuscript-v1; module v3_rerun). "
-                          f"The repository is currently private; access is available to editors and reviewers on request and it will be made public on publication."),
+                          f"The repository is public and released under the MIT licence."),
     ("Funding", "This research received no specific grant from any funding agency in the public, commercial or not-for-profit sectors."),
     ("Competing interests", "The author declares no competing interests."),
     ("Author contributions", "Pradeep Kumar Yadalam: conceptualisation, methodology, software, formal analysis, investigation, data curation, visualisation, writing, project administration. The author approved the final manuscript and is accountable for its content."),
